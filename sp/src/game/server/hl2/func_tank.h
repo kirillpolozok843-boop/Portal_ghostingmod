@@ -88,6 +88,7 @@ public:
 	void	Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	
 	virtual	void FuncTankPreThink() { return; }
+	virtual	bool	IsBaseTank() const { return true; }
 	void	Think( void );
 	virtual	void FuncTankPostThink() { return; }
 

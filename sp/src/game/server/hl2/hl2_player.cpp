@@ -412,6 +412,9 @@ END_DATADESC()
 
 CHL2_Player::CHL2_Player()
 {
+	m_pPlayerAnimState = CreatePlayerAnimationState( this );
+	m_angEyeAngles.Init();
+
 	m_nNumMissPositions	= 0;
 	m_pPlayerAISquad = 0;
 	m_bSprintEnabled = true;
@@ -940,6 +943,9 @@ void CHL2_Player::PostThink( void )
 	// -truehl1: HL1's PostThink landing logic (fall damage). The movement already ran this tick.
 	if ( TrueHL1_Active() && !IsInAVehicle() )
 		TrueHL1_PostThink( this );
+
+	if ( m_pPlayerAnimState )
+		m_pPlayerAnimState->Update();
 
 	if ( !g_fGameOver && !IsPlayerLockedInPlace() && IsAlive() )
 	{
@@ -1482,6 +1488,11 @@ void CHL2_Player::InitVCollision( const Vector &vecAbsOrigin, const Vector &vecA
 
 CHL2_Player::~CHL2_Player( void )
 {
+	if ( m_pPlayerAnimState != NULL )
+	{
+		m_pPlayerAnimState->Release();
+		m_pPlayerAnimState = NULL;
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -3258,7 +3269,7 @@ void CHL2_Player::PickupObject( CBaseEntity *pObject, bool bLimitMassAndSize )
 	
 	if ( bLimitMassAndSize == true )
 	{
-		if ( CBasePlayer::CanPickupObject( pObject, 35, 128 ) == false )
+		if ( CBasePlayer::CanPickupObject( pObject, 85, 128 ) == false )
 			 return;
 	}
 

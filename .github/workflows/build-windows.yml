@@ -1,0 +1,43 @@
+name: Build Windows DLLs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Generate VS projects with VPC
+        working-directory: sp/src
+        shell: cmd
+        run: |
+          devtools\bin\vpc.exe /hl2 +game /mksln games.sln
+
+      - name: Build client.dll and server.dll (Release Win32)
+        working-directory: sp/src
+        shell: cmd
+        run: |
+          msbuild games.sln /p:Configuration=Release /p:Platform=Win32 /m
+
+      - name: Collect DLLs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/bin | Out-Null
+          Get-ChildItem -Path sp -Recurse -Include client.dll,server.dll | ForEach-Object {
+            Copy-Item $_.FullName -Destination dist/bin/ -Force
+          }
+          Get-ChildItem -Path dist/bin
+
+      - name: Upload Windows DLLs
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-ghosting-win32-dlls
+          path: dist/bin/*

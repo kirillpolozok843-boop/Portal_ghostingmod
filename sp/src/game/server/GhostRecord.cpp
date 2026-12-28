@@ -1924,18 +1924,8 @@ static void CheatEnforcementCallback(IConVar* var, const char* pOldValue, float 
 	if (Q_stricmp(name, "sv_cheats") == 0)
 		RestoreHostTimescaleWhenCheatsOff();
 
-	// Movement enforcement: revert sv_airaccelerate to 30 unless sv_cheats 1.
-	// sv_allow_wait_command is left at its default 1 - it's still tracked and
-	// shadowed, so any change is DETECTED in the metadata, just not reverted.
-	if (Q_stricmp(name, "sv_airaccelerate") != 0)
-		return;
-
-	static ConVarRef svCheats("sv_cheats");
-	if (svCheats.IsValid() && svCheats.GetBool())
-		return;	// cheats on -> changes allowed
-
-	if (Q_strcmp(cvar->GetString(), "30") != 0)
-		cvar->SetValue("30");	// re-enters, but now value == 30 -> no-op
+	// sv_airaccelerate revert disabled per user request
+	return;
 }
 
 void GhostRecord::InstallCheatEnforcement()
@@ -1951,13 +1941,6 @@ void GhostRecord::InstallCheatEnforcement()
 	}
 	g_pCVar->InstallGlobalChangeCallback(CheatEnforcementCallback);
 
-	// Assert sv_airaccelerate's safe default now (unless cheats are already on),
-	// and restore sv_allow_wait_command to its normal default of 1.
-	ConVarRef svCheats("sv_cheats");
-	if (!svCheats.IsValid() || !svCheats.GetBool()) {
-		ConVarRef air("sv_airaccelerate");
-		if (air.IsValid() && Q_strcmp(air.GetString(), "30")) air.SetValue("30");
-	}
 	ConVarRef wait("sv_allow_wait_command");
 	if (wait.IsValid() && Q_strcmp(wait.GetString(), "1")) wait.SetValue("1");
 	s_EnforcementInstalled = true;

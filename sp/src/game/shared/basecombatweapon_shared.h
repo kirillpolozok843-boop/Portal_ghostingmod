@@ -325,6 +325,7 @@ public:
 	virtual void			GetControlPanelClassName( int nPanelIndex, const char *&pPanelName );
 
 	virtual bool			ShouldShowControlPanels( void ) { return true; }
+	virtual bool			IsPortalGun() { return false; } //true for weapon_portalgun
 
 	void					Lock( float lockTime, CBaseEntity *pLocker );
 	bool					IsLocked( CBaseEntity *pAsker );
